@@ -1,5 +1,5 @@
-// Orbe — sitio. Enlaza la descarga a la última versión publicada y muestra sus novedades.
-// Si algo falla (sin red, límite de la API), los enlaces y textos fijos de la página siguen sirviendo.
+// Orbe — sitio. Muestra la versión más reciente y sus novedades.
+// Si algo falla (sin red, límite de la API), se quedan los textos fijos de la página.
 (function () {
   'use strict';
 
@@ -28,27 +28,12 @@
     } catch (e) { return iso.slice(0, 10); }
   }
 
-  function mb(bytes) { return 'Unos ' + Math.round(bytes / 1048576) + ' MB'; }
-
   function aplicar(releases) {
     var publicadas = releases.filter(function (r) { return !r.draft && !r.prerelease; });
     if (!publicadas.length) return;
     var ultima = publicadas[0];
     var version = (ultima.tag_name || '').replace(/^v/, '');
 
-    var apk = null, universal = null;
-    (ultima.assets || []).forEach(function (a) {
-      if (/^Orbe-[\d.]+\.apk$/.test(a.name)) apk = a;
-      else if (/universal\.apk$/.test(a.name)) universal = a;
-    });
-
-    if (apk) {
-      document.querySelectorAll('.js-descarga').forEach(function (el) { el.href = apk.browser_download_url; });
-      document.querySelectorAll('.js-tamano').forEach(function (el) { el.textContent = mb(apk.size); });
-    }
-    if (universal) {
-      document.querySelectorAll('.js-universal').forEach(function (el) { el.href = universal.browser_download_url; });
-    }
     if (version) {
       document.querySelectorAll('.js-version').forEach(function (el) { el.textContent = 'Versión ' + version; });
     }
